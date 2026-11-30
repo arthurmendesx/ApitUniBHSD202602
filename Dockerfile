@@ -1,8 +1,13 @@
 FROM python:3.12-slim
+
+COPY --from=ghcr.io/astral-sh/uv:0.8 /uv /bin/uv
+
 WORKDIR /app
-RUN pip install --no-cache-dir uv
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN uv sync --frozen --no-dev
+
 COPY app ./app
-EXPOSE 8000
-CMD ["uv", "run", "--no-sync", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+RUN mkdir -p /app/data
+
+# --proxy-headers: confia nos X-Forwarded-* enviados pelo Nginx
+CMD ["uv", "run", "--no-sync", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
