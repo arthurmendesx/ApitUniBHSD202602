@@ -7,7 +7,10 @@ DB_PATH = os.getenv("DB_PATH", "banco_a3.db")
 
 
 def conectar_banco() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH)
+    # check_same_thread=False: o FastAPI pode abrir e fechar a conexão de uma dependência
+    # em threads diferentes do threadpool. Cada requisição tem sua própria conexão, então é seguro.
+    # timeout: espera o lock em escritas concorrentes em vez de falhar na hora.
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=10)
     conn.row_factory = sqlite3.Row  # acesso às colunas por nome
     return conn
 
